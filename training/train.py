@@ -55,6 +55,7 @@ def create_train_validation_iterators(train_val_dir: Path):
         rescale=1.0 / 255.0,
         shear_range=0.2,
         zoom_range=0.2,
+        rotation_range=10,
         horizontal_flip=True,
         validation_split=validation_split,
     )
@@ -115,10 +116,10 @@ def build_model(input_shape: tuple[int, int, int], num_classes: int) -> Sequenti
 
 
 def create_run_logger() -> tuple[Path, CSVLogger]:
-    run_note = input("Describe what changed in this run: ")
     run_id = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
     run_dir = PROJECT_ROOT / "artifacts" / "runs" / run_id
     run_dir.mkdir(parents=True, exist_ok=False)
+    run_note = input("Describe what changed in this run: ")
     (run_dir / "run-note.txt").write_text(f"{run_note.strip()}\n", encoding="utf-8")
     return run_dir, CSVLogger(str(run_dir / "history.csv"))
 
