@@ -56,6 +56,8 @@ def create_train_validation_iterators(train_val_dir: Path):
         shear_range=0.2,
         zoom_range=0.2,
         rotation_range=10,
+        width_shift_range=0.1,
+        height_shift_range=0.1,
         horizontal_flip=True,
         validation_split=validation_split,
     )
