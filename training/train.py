@@ -2,9 +2,10 @@ from pathlib import Path
 
 from keras import Input
 from keras.callbacks import EarlyStopping
-from keras.layers import Conv2D, Dense, Flatten, MaxPool2D
+from keras.layers import Conv2D, Dense, Dropout, GlobalAveragePooling2D, MaxPool2D
 from keras.models import Sequential, load_model
 from keras.optimizers import Adam
+from keras.utils import set_random_seed
 from tensorflow.keras.preprocessing.image import ImageDataGenerator  # type: ignore[reportMissingImports]
 
 from training.download import download_dataset
@@ -14,7 +15,6 @@ PROJECT_ROOT = Path(__file__).parent.parent
 
 random_seed = 42  # Reproducible test holdout and generator shuffling.
 image_size = (160, 160)
-no_of_filters = 10  # Number of filters in the convolutional layer of the CNN model.
 color_mode = "rgb"  # Color mode of the images. Can be either "rgb" or "grayscale".
 class_mode = "categorical"  # Class mode for the labels. Can be either "categorical", "binary", or "sparse".
 batch_size = 32
@@ -74,4 +74,25 @@ test_iterator = test_datagen.flow_from_directory(
     shuffle=False,
 )
 
+set_random_seed(random_seed)
+model = Sequential()
+
+model.add(Input(shape=train_iterator.image_shape))
+
+model.add(Conv2D(32, kernel_size=3, padding="same", activation="relu"))
+model.add(MaxPool2D(pool_size=2, strides=2))
+
+model.add(Conv2D(64, kernel_size=3, padding="same", activation="relu"))
+model.add(MaxPool2D(pool_size=2, strides=2))
+
+model.add(Conv2D(128, kernel_size=3, padding="same", activation="relu"))
+model.add(MaxPool2D(pool_size=2, strides=2))
+
+model.add(GlobalAveragePooling2D())
+model.add(Dense(128, activation="relu"))
+model.add(Dropout(0.3))
+model.add(Dense(train_iterator.num_classes, activation="softmax"))
+
+adam = Adam(learning_rate=0.001)
+model.compile(optimizer=adam, loss="categorical_crossentropy", metrics=["accuracy"])
 
