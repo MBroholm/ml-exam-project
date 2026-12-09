@@ -9,12 +9,12 @@ def download_dataset():
 
     download_path = Path(
         kagglehub.dataset_download(
-            "feyzazkefe/trashnet",
-            output_dir=str(PROJECT_ROOT / "data" / "downloaded" / "trashnet"),
+            "sartajbhuvaji/brain-tumor-classification-mri",
+            output_dir=str(PROJECT_ROOT / "data" / "downloaded"),
             force_download=False,
         )
     )
 
     print("Downloaded to:", download_path)
 
-    return download_path / "dataset-resized" # adjust to match the downloaded dataset structure
+    return download_path

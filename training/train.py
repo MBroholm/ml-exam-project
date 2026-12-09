@@ -11,20 +11,19 @@ from keras.utils import set_random_seed
 from tensorflow.keras.preprocessing.image import ImageDataGenerator  # type: ignore[reportMissingImports]
 
 from training.download import download_dataset
-from training.split import create_test_split
 
 PROJECT_ROOT = Path(__file__).parent.parent
 
-random_seed = 42  # Reproducible test holdout and generator shuffling.
+random_seed = 42  # Reproducible model initialization and generator shuffling.
 image_size = (160, 160)
 color_mode = "rgb"  # Color mode of the images. Can be either "rgb" or "grayscale".
 class_mode = "categorical"  # Class mode for the labels. Can be either "categorical", "binary", or "sparse".
 batch_size = 32
 no_of_epochs = 30  # Number of epochs for training the model.
-validation_split = 0.15 / 0.85  # Reserve 15% of the full dataset for validation.
+validation_split = 0.15  # Reserve 15% of the provided training folder for validation.
 
 model_path = (
-    PROJECT_ROOT / "artifacts" / "models" / "trashnet_model.keras"
+    PROJECT_ROOT / "artifacts" / "models" / "model.keras"
 )  # Path to save the best validation model.
 
 
@@ -188,9 +187,8 @@ def main() -> None:
     args = parser.parse_args()
 
     dataset_path = download_dataset()
-    train_val_dir, test_dir = create_test_split(
-        dataset_path, PROJECT_ROOT / "data" / "splits", seed=random_seed
-    )
+    test_dir = dataset_path / "Testing"
+    train_val_dir = dataset_path / "Training"
 
     if args.evaluate_test:
         evaluate_saved_model(test_dir)
