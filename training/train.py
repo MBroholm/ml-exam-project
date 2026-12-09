@@ -15,16 +15,19 @@ from training.download import download_dataset
 PROJECT_ROOT = Path(__file__).parent.parent
 
 random_seed = 42  # Reproducible model initialization and generator shuffling.
-image_size = (160, 160)
-color_mode = "rgb"  # Color mode of the images. Can be either "rgb" or "grayscale".
+image_size = (224, 224)
+color_mode = "grayscale"  # Color mode of the images. Can be either "rgb" or "grayscale".
 class_mode = "categorical"  # Class mode for the labels. Can be either "categorical", "binary", or "sparse".
 batch_size = 32
 no_of_epochs = 30  # Number of epochs for training the model.
 validation_split = 0.15  # Reserve 15% of the provided training folder for validation.
 
 model_path = (
-    PROJECT_ROOT / "artifacts" / "models" / "model.keras"
-)  # Path to save the best validation model.
+    PROJECT_ROOT
+    / "artifacts"
+    / "models"
+    / f"model-{image_size[0]}x{image_size[1]}.keras"
+)
 
 
 def create_test_iterator(test_dir: Path):
@@ -52,12 +55,12 @@ def evaluate_saved_model(test_dir: Path) -> None:
 def create_train_validation_iterators(train_val_dir: Path):
     train_datagen = ImageDataGenerator(
         rescale=1.0 / 255.0,
-        shear_range=0.2,
+        shear_range=0.0,
         zoom_range=0.2,
         rotation_range=10,
         width_shift_range=0.1,
         height_shift_range=0.1,
-        horizontal_flip=True,
+        horizontal_flip=False,
         validation_split=validation_split,
     )
     validation_datagen = ImageDataGenerator(
@@ -106,7 +109,7 @@ def build_model(input_shape: tuple[int, int, int], num_classes: int) -> Sequenti
     model.add(Flatten())
     model.add(Dense(128, activation="relu"))
     model.add(Dropout(0.3))
-    
+
     model.add(Dense(num_classes, activation="softmax"))
 
     model.compile(
