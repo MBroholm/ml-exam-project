@@ -15,6 +15,6 @@ def download_dataset():
         )
     )
 
-    print("Dataset files downloaded to:", download_path, "\n")
+    print("Downloaded to:", download_path)
 
-    return download_path
+    return download_path / "dataset-resized" # adjust to match the downloaded dataset structure
