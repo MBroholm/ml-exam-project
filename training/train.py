@@ -18,7 +18,7 @@ image_size = (160, 160)
 color_mode = "rgb"  # Color mode of the images. Can be either "rgb" or "grayscale".
 class_mode = "categorical"  # Class mode for the labels. Can be either "categorical", "binary", or "sparse".
 batch_size = 32
-no_of_epochs = 10  # Number of epochs for training the model.
+no_of_epochs = 30  # Number of epochs for training the model.
 validation_split = 0.15 / 0.85  # Reserve 15% of the full dataset for validation.
 
 model_path = (
@@ -96,3 +96,31 @@ model.add(Dense(train_iterator.num_classes, activation="softmax"))
 adam = Adam(learning_rate=0.001)
 model.compile(optimizer=adam, loss="categorical_crossentropy", metrics=["accuracy"])
 
+early_stopping = EarlyStopping(
+    monitor="val_loss", patience=5, restore_best_weights=True
+)  # stop training if validation loss does not improve for 5 epochs
+
+model.fit(
+    train_iterator,
+    epochs=no_of_epochs,
+    validation_data=validation_iterator,
+    callbacks=[early_stopping],
+)
+
+new_loss, new_accuracy = model.evaluate(test_iterator)
+
+if model_path.exists():
+    old_model = load_model(model_path)
+    old_loss, old_accuracy = old_model.evaluate(test_iterator)
+
+    print(f"Old model: loss={old_loss:.4f}, accuracy={old_accuracy:.2%}")
+    print(f"New model: loss={new_loss:.4f}, accuracy={new_accuracy:.2%}")
+
+    if new_loss < old_loss:
+        print("New model is better. Saving...")
+        model.save(model_path)
+    else:
+        print("Old model is better. Keeping it.")
+else:
+    print("No previous model found. Saving new model...")
+    model.save(model_path)
