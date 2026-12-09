@@ -9,5 +9,11 @@ wheels/
 # Virtual environments
 .venv
 
+# Virtual studio
+/.vscode/
+
 # Data files
 /data/
+
+# Temp files
+/tmp/

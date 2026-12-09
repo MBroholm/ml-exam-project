@@ -6,11 +6,11 @@ import kagglehub
 def download_dataset():
 
     PROJECT_ROOT = Path(__file__).parent.parent
-    
+
     download_path = Path(
         kagglehub.dataset_download(
             "feyzazkefe/trashnet",
-            output_dir=str(PROJECT_ROOT / "data" / "trashnet"),
+            output_dir=str(PROJECT_ROOT / "data" / "downloaded" / "trashnet"),
             force_download=False,
         )
     )

@@ -5,3 +5,8 @@ From the repository root, run:
 ```bash
 uv run python -m training.train
 ```
+
+The downloaded dataset is stored under `data/downloaded/trashnet/`. Training
+creates a stratified 15% test holdout using symlinks under `data/splits/seed-42/`.
+Keras splits the remaining images into training and validation sets; augmentation
+is applied only to training images.
