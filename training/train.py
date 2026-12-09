@@ -45,7 +45,7 @@ validation_datagen = ImageDataGenerator(
 
 test_datagen = ImageDataGenerator(rescale=1.0 / 255.0)
 
-train_generator = train_datagen.flow_from_directory(
+train_iterator = train_datagen.flow_from_directory(
     train_val_dir,
     target_size=image_size,
     color_mode=color_mode,
@@ -55,7 +55,7 @@ train_generator = train_datagen.flow_from_directory(
     seed=random_seed,
 )
 
-validation_generator = validation_datagen.flow_from_directory(
+validation_iterator = validation_datagen.flow_from_directory(
     train_val_dir,
     target_size=image_size,
     color_mode=color_mode,
@@ -65,7 +65,7 @@ validation_generator = validation_datagen.flow_from_directory(
     seed=random_seed,
 )
 
-test_generator = test_datagen.flow_from_directory(
+test_iterator = test_datagen.flow_from_directory(
     test_dir,
     target_size=image_size,
     color_mode=color_mode,
@@ -73,3 +73,5 @@ test_generator = test_datagen.flow_from_directory(
     batch_size=batch_size,
     shuffle=False,
 )
+
+
