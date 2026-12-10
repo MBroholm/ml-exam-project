@@ -17,7 +17,7 @@ from training.split import split_dataset
 PROJECT_ROOT = Path(__file__).parent.parent
 
 random_seed = 42  # Reproducible model initialization and generator shuffling.
-image_size = (224, 224)
+image_size = (160, 160)  # Size to which all images will be resized before feeding into the model.
 color_mode = "rgb"  # Color mode of the images. Can be either "rgb" or "grayscale".
 class_mode = "categorical"  # Class mode for the labels. Can be either "categorical", "binary", or "sparse".
 batch_size = 32

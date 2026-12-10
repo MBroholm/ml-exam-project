@@ -39,7 +39,7 @@ nohup uv run python -m training.train > training.log 2>&1 < /dev/null &
 Each run prompts for a note. Notes and per-epoch metrics are saved under
 `artifacts/runs/<run-id>/`. Models are selected using validation loss and saved
 under `artifacts/models/plant-disease-detection/`, with resolution and color mode
-in the filename. The default input is currently 224×224 RGB.
+in the filename. The default input is currently 160×160 RGB.
 
 After tuning, evaluate the saved model on the held-out test set:
 
