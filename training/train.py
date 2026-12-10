@@ -1,10 +1,11 @@
 import argparse
+import json
 import shutil
 from datetime import datetime
 from pathlib import Path
 
 from keras import Input
-from keras.callbacks import CSVLogger, EarlyStopping
+from keras.callbacks import CSVLogger, EarlyStopping, ReduceLROnPlateau
 from keras.layers import Conv2D, Dense, Dropout, Flatten, MaxPool2D
 from keras.models import Sequential, load_model
 from keras.optimizers import Adam
@@ -21,7 +22,7 @@ image_size = (160, 160)  # Size to which all images will be resized before feedi
 color_mode = "rgb"  # Color mode of the images. Can be either "rgb" or "grayscale".
 class_mode = "categorical"  # Class mode for the labels. Can be either "categorical", "binary", or "sparse".
 batch_size = 32
-no_of_epochs = 30  # Number of epochs for training the model.
+no_of_epochs = 40  # Number of epochs for training the model.
 validation_split = 0.15
 test_split = 0.15  # Remaining 70% is used for training.
 
@@ -120,29 +121,40 @@ def build_model(input_shape: tuple[int, int, int], num_classes: int) -> Sequenti
     return model
 
 
-def create_run_logger() -> tuple[Path, CSVLogger]:
+def create_run_logger(run_note: str) -> tuple[Path, CSVLogger]:
     run_id = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
     run_dir = PROJECT_ROOT / "artifacts" / "runs" / run_id
     run_dir.mkdir(parents=True, exist_ok=False)
-    run_note = input("Describe what changed in this run: ")
     (run_dir / "run-note.txt").write_text(f"{run_note.strip()}\n", encoding="utf-8")
     return run_dir, CSVLogger(str(run_dir / "history.csv"))
 
 
+def save_class_labels(train_iterator) -> None:
+    """Store labels in the exact order used by the training iterator."""
+    labels = sorted(train_iterator.class_indices, key=train_iterator.class_indices.get)
+    model_path.with_suffix(".classes.json").write_text(
+        json.dumps(labels, indent=2) + "\n", encoding="utf-8"
+    )
+
+
 def train_and_select_model(
-    model: Sequential, train_iterator, validation_iterator
+    model: Sequential, train_iterator, validation_iterator, run_note: str
 ) -> None:
-    run_dir, csv_logger = create_run_logger()
+    run_dir, csv_logger = create_run_logger(run_note)
 
     early_stopping = EarlyStopping(
-        monitor="val_loss", patience=5, restore_best_weights=True
+        monitor="val_loss", patience=8, restore_best_weights=True
+    )
+
+    reduce_learning_rate = ReduceLROnPlateau(
+        monitor="val_loss", factor=0.5, patience=2, min_lr=1e-6, verbose=1
     )
 
     model.fit(
         train_iterator,
         epochs=no_of_epochs,
         validation_data=validation_iterator,
-        callbacks=[early_stopping, csv_logger],
+        callbacks=[reduce_learning_rate, early_stopping, csv_logger],
     )
 
     new_validation_loss, new_validation_accuracy = model.evaluate(
@@ -170,6 +182,7 @@ def train_and_select_model(
                 file.write(f"SAVED. Result: validation loss={new_validation_loss:.4f}, "
                             f"accuracy={new_validation_accuracy:.2%}")
             model.save(model_path)
+            save_class_labels(train_iterator)
         else:
             print("Saved model is better on validation data. Keeping it.")
             with (run_dir / "run-note.txt").open("a", encoding="utf-8") as file:
@@ -185,6 +198,7 @@ def train_and_select_model(
                         f"accuracy={new_validation_accuracy:.2%}")
         model_path.parent.mkdir(parents=True, exist_ok=True)
         model.save(model_path)
+        save_class_labels(train_iterator)
 
     print(f"Per-epoch results saved to {run_dir / 'history.csv'}")
 
@@ -196,7 +210,18 @@ def main() -> None:
         action="store_true",
         help="Evaluate the saved model on the held-out test set; use once after tuning.",
     )
+    parser.add_argument(
+        "--run-note",
+        help="Description of the training run (prompts if omitted).",
+    )
     args = parser.parse_args()
+
+    run_note = args.run_note
+    if not args.evaluate_test and run_note is None:
+        try:
+            run_note = input("Describe what changed in this run: ")
+        except EOFError:
+            parser.error("a run note is required in non-interactive mode; use --run-note")
 
     split_dir = PROJECT_ROOT / "data" / "split" / "plant-disease-detection"
     # Prepare the copies once; reuse the same split for training and evaluation.
@@ -223,7 +248,7 @@ def main() -> None:
         train_dir, validation_dir
     )
     model = build_model(train_iterator.image_shape, train_iterator.num_classes)
-    train_and_select_model(model, train_iterator, validation_iterator)
+    train_and_select_model(model, train_iterator, validation_iterator, run_note)
 
 
 if __name__ == "__main__":

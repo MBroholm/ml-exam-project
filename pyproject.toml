@@ -10,5 +10,6 @@ dependencies = [
     "numpy>=2.5.5",
     "pillow>=13.0.0",
     "scipy>=1.18.1",
+    "streamlit>=1.40",
     "tensorflow>=2.22.0",
 ]
