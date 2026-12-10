@@ -30,6 +30,12 @@ From the repository root:
 uv run python -m training.train
 ```
 
+or detached:
+
+```bash
+nohup uv run python -m training.train > training.log 2>&1 < /dev/null &
+```
+
 Each run prompts for a note. Notes and per-epoch metrics are saved under
 `artifacts/runs/<run-id>/`. Models are selected using validation loss and saved
 under `artifacts/models/plant-disease-detection/`, with resolution and color mode
