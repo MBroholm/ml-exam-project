@@ -17,6 +17,7 @@ wheels/
 
 # Trained models and run logs
 /artifacts/
+training.log
 
 # Temp files
 /tmp/
