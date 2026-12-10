@@ -1,4 +1,5 @@
 import argparse
+import shutil
 from datetime import datetime
 from pathlib import Path
 
@@ -11,22 +12,25 @@ from keras.utils import set_random_seed
 from tensorflow.keras.preprocessing.image import ImageDataGenerator  # type: ignore[reportMissingImports]
 
 from training.download import download_dataset
+from training.split import split_dataset
 
 PROJECT_ROOT = Path(__file__).parent.parent
 
 random_seed = 42  # Reproducible model initialization and generator shuffling.
 image_size = (224, 224)
-color_mode = "grayscale"  # Color mode of the images. Can be either "rgb" or "grayscale".
+color_mode = "rgb"  # Color mode of the images. Can be either "rgb" or "grayscale".
 class_mode = "categorical"  # Class mode for the labels. Can be either "categorical", "binary", or "sparse".
 batch_size = 32
 no_of_epochs = 30  # Number of epochs for training the model.
-validation_split = 0.15  # Reserve 15% of the provided training folder for validation.
+validation_split = 0.15
+test_split = 0.15  # Remaining 70% is used for training.
 
 model_path = (
     PROJECT_ROOT
     / "artifacts"
     / "models"
-    / f"model-{image_size[0]}x{image_size[1]}.keras"
+    / "plant-disease-detection"
+    / f"model-{image_size[0]}x{image_size[1]}-{color_mode}.keras"
 )
 
 
@@ -52,38 +56,34 @@ def evaluate_saved_model(test_dir: Path) -> None:
     print(f"Test results: loss={test_loss:.4f}, accuracy={test_accuracy:.2%}")
 
 
-def create_train_validation_iterators(train_val_dir: Path):
+def create_train_validation_iterators(train_dir: Path, validation_dir: Path):
     train_datagen = ImageDataGenerator(
         rescale=1.0 / 255.0,
-        shear_range=0.0,
+        shear_range=0.2,
         zoom_range=0.2,
         rotation_range=10,
         width_shift_range=0.1,
         height_shift_range=0.1,
-        horizontal_flip=False,
-        validation_split=validation_split,
+        horizontal_flip=True,
     )
     validation_datagen = ImageDataGenerator(
         rescale=1.0 / 255.0,
-        validation_split=validation_split,
     )
 
     train_iterator = train_datagen.flow_from_directory(
-        train_val_dir,
+        train_dir,
         target_size=image_size,
         color_mode=color_mode,
         class_mode=class_mode,
         batch_size=batch_size,
-        subset="training",
         seed=random_seed,
     )
     validation_iterator = validation_datagen.flow_from_directory(
-        train_val_dir,
+        validation_dir,
         target_size=image_size,
         color_mode=color_mode,
         class_mode=class_mode,
         batch_size=batch_size,
-        subset="validation",
         seed=random_seed,
         shuffle=False,
     )
@@ -166,14 +166,23 @@ def train_and_select_model(
 
         if new_validation_loss < old_validation_loss:
             print("New model is better on validation data. Saving...")
+            with (run_dir / "run-note.txt").open("a", encoding="utf-8") as file:
+                file.write(f"SAVED. Result: validation loss={new_validation_loss:.4f}, "
+                            f"accuracy={new_validation_accuracy:.2%}")
             model.save(model_path)
         else:
             print("Saved model is better on validation data. Keeping it.")
+            with (run_dir / "run-note.txt").open("a", encoding="utf-8") as file:
+                file.write(f"NOT SAVED. Result: validation loss={new_validation_loss:.4f}, "
+                            f"accuracy={new_validation_accuracy:.2%}")
     else:
         print(
             f"Saving first model: validation loss={new_validation_loss:.4f}, "
             f"accuracy={new_validation_accuracy:.2%}"
         )
+        with (run_dir / "run-note.txt").open("a", encoding="utf-8") as file:
+            file.write(f"SAVED. Result: validation loss={new_validation_loss:.4f}, "
+                        f"accuracy={new_validation_accuracy:.2%}")
         model_path.parent.mkdir(parents=True, exist_ok=True)
         model.save(model_path)
 
@@ -181,7 +190,7 @@ def train_and_select_model(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Train or evaluate the TrashNet CNN.")
+    parser = argparse.ArgumentParser(description="Train or evaluate the plant disease CNN.")
     parser.add_argument(
         "--evaluate-test",
         action="store_true",
@@ -189,16 +198,29 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    dataset_path = download_dataset()
-    test_dir = dataset_path / "Testing"
-    train_val_dir = dataset_path / "Training"
+    split_dir = PROJECT_ROOT / "data" / "split" / "plant-disease-detection"
+    # Prepare the copies once; reuse the same split for training and evaluation.
+    if not split_dir.exists():
+        dataset_path = download_dataset()
+        split_dataset(
+            dataset_path / "Dataset",
+            split_dir,
+            seed=random_seed,
+            validation_fraction=validation_split,
+            test_fraction=test_split,
+        )
+        # Delete originals only after every image has been copied successfully.
+        shutil.rmtree(dataset_path / "Dataset")
+    train_dir = split_dir / "train"
+    validation_dir = split_dir / "validation"
+    test_dir = split_dir / "test"
 
     if args.evaluate_test:
         evaluate_saved_model(test_dir)
         return
 
     train_iterator, validation_iterator = create_train_validation_iterators(
-        train_val_dir
+        train_dir, validation_dir
     )
     model = build_model(train_iterator.image_shape, train_iterator.num_classes)
     train_and_select_model(model, train_iterator, validation_iterator)

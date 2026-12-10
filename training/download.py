@@ -9,12 +9,17 @@ def download_dataset():
 
     download_path = Path(
         kagglehub.dataset_download(
-            "sartajbhuvaji/brain-tumor-classification-mri",
+            "karagwaanntreasure/plant-disease-detection",
             output_dir=str(PROJECT_ROOT / "data" / "downloaded"),
-            force_download=False,
+            # The original images are removed after a successful split. Refresh
+            # the download if only Kaggle's completion metadata remains.
+            force_download=not (PROJECT_ROOT / "data" / "downloaded" / "Dataset").exists(),
         )
     )
 
     print("Downloaded to:", download_path)
 
     return download_path
+
+if __name__ == "__main__":
+    download_dataset()
