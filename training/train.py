@@ -5,7 +5,7 @@ from datetime import datetime
 from pathlib import Path
 
 from keras import Input
-from keras.callbacks import CSVLogger, EarlyStopping, ReduceLROnPlateau
+from keras.callbacks import CSVLogger, EarlyStopping
 from keras.layers import Conv2D, Dense, Dropout, Flatten, MaxPool2D
 from keras.models import Sequential, load_model
 from keras.optimizers import Adam
@@ -17,17 +17,17 @@ from training.split import split_dataset
 
 PROJECT_ROOT = Path(__file__).parent.parent
 
-random_seed = 42  # Reproducible model initialization and generator shuffling.
+random_seed = 42
 image_size = (
     160,
     160,
-)  # Size to which all images will be resized before feeding into the model.
-color_mode = "rgb"  # Color mode of the images. Can be either "rgb" or "grayscale".
-class_mode = "categorical"  # Class mode for the labels. Can be either "categorical", "binary", or "sparse".
+)
+color_mode = "rgb"
+class_mode = "categorical"
 batch_size = 32
-no_of_epochs = 30  # Number of epochs for training the model.
+no_of_epochs = 30
 validation_split = 0.15
-test_split = 0.15  # Remaining 70% is used for training.
+test_split = 0.15
 
 model_path = (
     PROJECT_ROOT

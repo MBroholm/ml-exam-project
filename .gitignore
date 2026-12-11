@@ -21,3 +21,6 @@ training.log
 
 # Temp files
 /tmp/
+
+# Local report draft
+/draft-report.md
