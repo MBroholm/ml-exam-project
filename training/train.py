@@ -18,11 +18,14 @@ from training.split import split_dataset
 PROJECT_ROOT = Path(__file__).parent.parent
 
 random_seed = 42  # Reproducible model initialization and generator shuffling.
-image_size = (160, 160)  # Size to which all images will be resized before feeding into the model.
+image_size = (
+    160,
+    160,
+)  # Size to which all images will be resized before feeding into the model.
 color_mode = "rgb"  # Color mode of the images. Can be either "rgb" or "grayscale".
 class_mode = "categorical"  # Class mode for the labels. Can be either "categorical", "binary", or "sparse".
 batch_size = 32
-no_of_epochs = 40  # Number of epochs for training the model.
+no_of_epochs = 30  # Number of epochs for training the model.
 validation_split = 0.15
 test_split = 0.15  # Remaining 70% is used for training.
 
@@ -143,18 +146,14 @@ def train_and_select_model(
     run_dir, csv_logger = create_run_logger(run_note)
 
     early_stopping = EarlyStopping(
-        monitor="val_loss", patience=8, restore_best_weights=True
-    )
-
-    reduce_learning_rate = ReduceLROnPlateau(
-        monitor="val_loss", factor=0.5, patience=2, min_lr=1e-6, verbose=1
+        monitor="val_loss", patience=5, restore_best_weights=True
     )
 
     model.fit(
         train_iterator,
         epochs=no_of_epochs,
         validation_data=validation_iterator,
-        callbacks=[reduce_learning_rate, early_stopping, csv_logger],
+        callbacks=[early_stopping, csv_logger],
     )
 
     new_validation_loss, new_validation_accuracy = model.evaluate(
@@ -179,23 +178,29 @@ def train_and_select_model(
         if new_validation_loss < old_validation_loss:
             print("New model is better on validation data. Saving...")
             with (run_dir / "run-note.txt").open("a", encoding="utf-8") as file:
-                file.write(f"SAVED. Result: validation loss={new_validation_loss:.4f}, "
-                            f"accuracy={new_validation_accuracy:.2%}")
+                file.write(
+                    f"SAVED. Result: validation loss={new_validation_loss:.4f}, "
+                    f"accuracy={new_validation_accuracy:.2%}"
+                )
             model.save(model_path)
             save_class_labels(train_iterator)
         else:
             print("Saved model is better on validation data. Keeping it.")
             with (run_dir / "run-note.txt").open("a", encoding="utf-8") as file:
-                file.write(f"NOT SAVED. Result: validation loss={new_validation_loss:.4f}, "
-                            f"accuracy={new_validation_accuracy:.2%}")
+                file.write(
+                    f"NOT SAVED. Result: validation loss={new_validation_loss:.4f}, "
+                    f"accuracy={new_validation_accuracy:.2%}"
+                )
     else:
         print(
             f"Saving first model: validation loss={new_validation_loss:.4f}, "
             f"accuracy={new_validation_accuracy:.2%}"
         )
         with (run_dir / "run-note.txt").open("a", encoding="utf-8") as file:
-            file.write(f"SAVED. Result: validation loss={new_validation_loss:.4f}, "
-                        f"accuracy={new_validation_accuracy:.2%}")
+            file.write(
+                f"SAVED. Result: validation loss={new_validation_loss:.4f}, "
+                f"accuracy={new_validation_accuracy:.2%}"
+            )
         model_path.parent.mkdir(parents=True, exist_ok=True)
         model.save(model_path)
         save_class_labels(train_iterator)
@@ -204,7 +209,9 @@ def train_and_select_model(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Train or evaluate the plant disease CNN.")
+    parser = argparse.ArgumentParser(
+        description="Train or evaluate the plant disease CNN."
+    )
     parser.add_argument(
         "--evaluate-test",
         action="store_true",
@@ -221,7 +228,9 @@ def main() -> None:
         try:
             run_note = input("Describe what changed in this run: ")
         except EOFError:
-            parser.error("a run note is required in non-interactive mode; use --run-note")
+            parser.error(
+                "a run note is required in non-interactive mode; use --run-note"
+            )
 
     split_dir = PROJECT_ROOT / "data" / "split" / "plant-disease-detection"
     # Prepare the copies once; reuse the same split for training and evaluation.
