@@ -13,7 +13,7 @@ from keras.utils import set_random_seed
 from tensorflow.keras.preprocessing.image import ImageDataGenerator  # type: ignore[reportMissingImports]
 
 from training.download import download_dataset
-from training.split import split_dataset
+from training.prepare import prepare_dataset
 
 PROJECT_ROOT = Path(__file__).parent.parent
 
@@ -236,7 +236,7 @@ def main() -> None:
     # Prepare the copies once; reuse the same split for training and evaluation.
     if not split_dir.exists():
         dataset_path = download_dataset()
-        split_dataset(
+        prepare_dataset(
             dataset_path / "Dataset",
             split_dir,
             seed=random_seed,

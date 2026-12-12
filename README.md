@@ -20,7 +20,12 @@ To regenerate the split after changing the dataset, seed, or fractions, delete
 `data/split/plant-disease-detection/` before running again. Also delete this
 folder if copying was interrupted. Originals are kept if copying fails; if they
 were already deleted after a successful split, they will be downloaded again.
-Splitting is by file; related images or duplicate contents are not grouped.
+Before splitting, byte-identical images are identified by SHA-256 and only the
+first sorted file is retained. Conflicting labels for identical files stop the
+split for investigation. The original files are not changed by deduplication.
+Visually similar images and re-encoded copies may still cross splits. Existing
+splits are not automatically regenerated; remove the prepared split and move
+the old model aside before retraining on a fresh split.
 
 ## Training
 
@@ -36,10 +41,8 @@ or detached:
 nohup uv run python -m training.train --run-note "Describe this run" > training.log 2>&1 < /dev/null &
 ```
 
-Training starts with a learning rate of 0.001. If validation loss stops
-improving for two epochs, the learning rate is halved, down to a minimum of
-0.000001. Early stopping still ends training after five epochs without an
-improvement in validation loss.
+Training uses a learning rate of 0.001. Early stopping ends training after five
+epochs without an improvement in validation loss and restores the best weights.
 
 Pass `--run-note "your note"` to provide a note without a prompt. If omitted,
 training prompts for one. Notes and per-epoch metrics are saved under
