@@ -35,7 +35,7 @@ From the repository root:
 uv run python -m training.train
 ```
 
-or detached:
+To run detached:
 
 ```bash
 nohup uv run python -m training.train --run-note "Describe this run" > training.log 2>&1 < /dev/null &
@@ -55,6 +55,9 @@ After tuning, evaluate the saved model on the held-out test set:
 ```bash
 uv run python -m training.train --evaluate-test
 ```
+
+The evaluation also prints a confusion matrix and its class order. Rows are
+actual classes and columns are predicted classes.
 
 Split fractions and the seed can be changed in `training/train.py`. When changing
 the split, use a fresh model path so a previously trained model is not selected

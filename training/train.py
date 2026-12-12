@@ -4,6 +4,9 @@ import shutil
 from datetime import datetime
 from pathlib import Path
 
+import numpy as np
+import tensorflow as tf
+
 from keras import Input
 from keras.callbacks import CSVLogger, EarlyStopping
 from keras.layers import Conv2D, Dense, Dropout, Flatten, MaxPool2D
@@ -55,9 +58,26 @@ def evaluate_saved_model(test_dir: Path) -> None:
         raise FileNotFoundError(f"No trained model found at {model_path}")
 
     test_iterator = create_test_iterator(test_dir)
+    labels = sorted(test_iterator.class_indices, key=test_iterator.class_indices.get)
+    labels_path = model_path.with_suffix(".classes.json")
+    if labels_path.exists():
+        saved_labels = json.loads(labels_path.read_text(encoding="utf-8"))
+        if saved_labels != labels:
+            raise ValueError("Test class order does not match the saved model labels.")
     model = load_model(model_path)
+    if model.output_shape[-1] != len(labels):
+        raise ValueError("Test class count does not match the model output.")
     test_loss, test_accuracy = model.evaluate(test_iterator)
     print(f"Test results: loss={test_loss:.4f}, accuracy={test_accuracy:.2%}")
+
+    test_iterator.reset()
+    predictions = model.predict(test_iterator)
+    predicted = np.argmax(predictions, axis=1)
+    matrix = tf.math.confusion_matrix(
+        test_iterator.classes, predicted, num_classes=test_iterator.num_classes
+    ).numpy()
+    print("Classes:", labels)
+    print("Confusion matrix (rows: actual, columns: predicted):\n", matrix)
 
 
 def create_train_validation_iterators(train_dir: Path, validation_dir: Path):
