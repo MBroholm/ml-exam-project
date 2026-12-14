@@ -6,7 +6,6 @@ from pathlib import Path
 
 import numpy as np
 import tensorflow as tf
-
 from keras import Input
 from keras.callbacks import CSVLogger, EarlyStopping
 from keras.layers import Conv2D, Dense, Dropout, Flatten, MaxPool2D
@@ -28,7 +27,7 @@ image_size = (
 color_mode = "rgb"
 class_mode = "categorical"
 batch_size = 32
-no_of_epochs = 30
+no_of_epochs = 50
 validation_split = 0.15
 test_split = 0.15
 
@@ -58,6 +57,7 @@ def evaluate_saved_model(test_dir: Path) -> None:
         raise FileNotFoundError(f"No trained model found at {model_path}")
 
     test_iterator = create_test_iterator(test_dir)
+
     labels = sorted(test_iterator.class_indices, key=test_iterator.class_indices.get)
     labels_path = model_path.with_suffix(".classes.json")
     if labels_path.exists():
@@ -67,6 +67,7 @@ def evaluate_saved_model(test_dir: Path) -> None:
     model = load_model(model_path)
     if model.output_shape[-1] != len(labels):
         raise ValueError("Test class count does not match the model output.")
+    
     test_loss, test_accuracy = model.evaluate(test_iterator)
     print(f"Test results: loss={test_loss:.4f}, accuracy={test_accuracy:.2%}")
 
@@ -123,12 +124,15 @@ def build_model(input_shape: tuple[int, int, int], num_classes: int) -> Sequenti
 
     model.add(Conv2D(filters=32, kernel_size=3, padding="same", activation="relu"))
     model.add(MaxPool2D(pool_size=2, strides=2))
+    model.add(Dropout(0.05))
 
     model.add(Conv2D(filters=64, kernel_size=3, padding="same", activation="relu"))
     model.add(MaxPool2D(pool_size=2, strides=2))
+    model.add(Dropout(0.05))
 
     model.add(Conv2D(filters=128, kernel_size=3, padding="same", activation="relu"))
     model.add(MaxPool2D(pool_size=2, strides=2))
+    model.add(Dropout(0.05))
 
     model.add(Flatten())
     model.add(Dense(128, activation="relu"))
@@ -166,7 +170,7 @@ def train_and_select_model(
     run_dir, csv_logger = create_run_logger(run_note)
 
     early_stopping = EarlyStopping(
-        monitor="val_loss", patience=5, restore_best_weights=True
+        monitor="val_loss", patience=8, restore_best_weights=True
     )
 
     model.fit(
