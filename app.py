@@ -20,7 +20,7 @@ if uploaded is not None:
     try:
         image = Image.open(uploaded)
         image.load()
-        st.image(image, caption="Uploaded image", width="stretch")
+        st.image(image, caption="Uploaded image", width=300)
     except (UnidentifiedImageError, OSError, ValueError):
         st.error("Could not read this image. Please try another JPEG or PNG file.")
         st.stop()
