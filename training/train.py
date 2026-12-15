@@ -162,6 +162,26 @@ def save_class_labels(train_iterator) -> None:
     )
 
 
+def save_training_plots(history, run_dir: Path) -> None:
+    """Save training and validation metrics for a completed run."""
+    import matplotlib.pyplot as plt
+
+    epochs = range(1, len(history.history["loss"]) + 1)
+    best_epoch = int(np.argmin(history.history["val_loss"])) + 1
+    for metric in ("accuracy", "loss"):
+        plt.plot(epochs, history.history[metric], label=f"Training {metric}")
+        plt.plot(epochs, history.history[f"val_{metric}"], label=f"Validation {metric}")
+        plt.axvline(
+            best_epoch, color="gray", linestyle="--",
+            label=f"Best validation loss (epoch {best_epoch})",
+        )
+        plt.xlabel("Epoch")
+        plt.ylabel(metric.capitalize())
+        plt.legend()
+        plt.savefig(run_dir / f"{metric}.png")
+        plt.close()
+
+
 def train_and_select_model(
     model: Sequential, train_iterator, validation_iterator, run_note: str
 ) -> None:
@@ -171,12 +191,14 @@ def train_and_select_model(
         monitor="val_loss", patience=8, restore_best_weights=True
     )
 
-    model.fit(
+    history = model.fit(
         train_iterator,
         epochs=no_of_epochs,
         validation_data=validation_iterator,
         callbacks=[early_stopping, csv_logger],
     )
+
+    save_training_plots(history, run_dir)
 
     new_validation_loss, new_validation_accuracy = model.evaluate(
         validation_iterator, verbose=0

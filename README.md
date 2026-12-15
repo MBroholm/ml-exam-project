@@ -45,7 +45,7 @@ Training uses a learning rate of 0.001. Early stopping ends training after eight
 epochs without an improvement in validation loss and restores the best weights.
 
 Pass `--run-note "your note"` to provide a note without a prompt. If omitted,
-training prompts for one. Notes and per-epoch metrics are saved under
+training prompts for one. Notes, per-epoch metrics, and accuracy and loss plots are saved under
 `artifacts/runs/<run-id>/`. Models are selected using validation loss and saved
 under `artifacts/models/plant-disease-detection/`, with resolution and color mode
 in the filename. The default input is currently 160×160 RGB.
