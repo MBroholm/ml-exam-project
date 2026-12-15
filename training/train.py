@@ -28,8 +28,6 @@ color_mode = "rgb"
 class_mode = "categorical"
 batch_size = 32
 no_of_epochs = 50
-validation_split = 0.15
-test_split = 0.15
 
 model_path = (
     PROJECT_ROOT
@@ -263,9 +261,6 @@ def main() -> None:
         prepare_dataset(
             dataset_path / "Dataset",
             split_dir,
-            seed=random_seed,
-            validation_fraction=validation_split,
-            test_fraction=test_split,
         )
         # Delete originals only after every image has been copied successfully.
         shutil.rmtree(dataset_path / "Dataset")

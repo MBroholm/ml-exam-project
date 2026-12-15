@@ -59,9 +59,12 @@ uv run python -m training.train --evaluate-test
 The evaluation also prints a confusion matrix and its class order. Rows are
 actual classes and columns are predicted classes.
 
-Split fractions and the seed can be changed in `training/train.py`. When changing
-the split, use a fresh model path so a previously trained model is not selected
-using data it may already have seen.
+The split fractions and `random_seed` are configured in `training/prepare.py`.
+The data seed determines the split when it is first created. `random_seed` is
+configured separately in `training/train.py` and controls model initialization
+and training data shuffling and augmentation. Changing the training seed does not
+regenerate the split. When changing the split, use a fresh model path so a previously trained model is not
+selected using data it may already have seen.
 
 ## Web interface
 

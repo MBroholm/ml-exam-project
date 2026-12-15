@@ -5,6 +5,10 @@ import random
 import shutil
 from pathlib import Path
 
+random_seed = 42
+validation_split = 0.15
+test_split = 0.15
+
 
 def find_unique_images(source: Path) -> tuple[dict[Path, list[Path]], int]:
     """Return unique images by class and reject identical files with different labels."""
@@ -36,9 +40,9 @@ def find_unique_images(source: Path) -> tuple[dict[Path, list[Path]], int]:
 def split_dataset(
     classes: dict[Path, list[Path]],
     destination: Path,
-    seed: int = 42,
-    validation_fraction: float = 0.15,
-    test_fraction: float = 0.15,
+    seed: int = random_seed,
+    validation_fraction: float = validation_split,
+    test_fraction: float = test_split,
 ) -> tuple[Path, Path, Path]:
     """Copy unique images into reproducible, class-stratified splits."""
     rng = random.Random(seed)
@@ -74,9 +78,9 @@ def split_dataset(
 def prepare_dataset(
     source: Path,
     destination: Path,
-    seed: int = 42,
-    validation_fraction: float = 0.15,
-    test_fraction: float = 0.15,
+    seed: int = random_seed,
+    validation_fraction: float = validation_split,
+    test_fraction: float = test_split,
 ) -> tuple[Path, Path, Path]:
     """Filter exact duplicates, then create the three splits."""
     # Validate before scanning or creating a destination.
