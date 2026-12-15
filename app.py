@@ -1,7 +1,7 @@
 """A small interface for the plant disease classifier."""
 
-from PIL import Image, UnidentifiedImageError
 import streamlit as st
+from PIL import Image, UnidentifiedImageError
 
 from inference import load_classifier, predict_image
 
