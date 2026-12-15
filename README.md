@@ -41,7 +41,7 @@ To run detached:
 nohup uv run python -m training.train --run-note "Describe this run" > training.log 2>&1 < /dev/null &
 ```
 
-Training uses a learning rate of 0.001. Early stopping ends training after five
+Training uses a learning rate of 0.001. Early stopping ends training after eight
 epochs without an improvement in validation loss and restores the best weights.
 
 Pass `--run-note "your note"` to provide a note without a prompt. If omitted,
