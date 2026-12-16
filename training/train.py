@@ -18,6 +18,7 @@ from training.download import download_dataset
 from training.prepare import prepare_dataset
 
 PROJECT_ROOT = Path(__file__).parent.parent
+RUN_NOTE_FILENAME = "run-note.txt"
 
 random_seed = 42
 image_size = (
@@ -150,7 +151,7 @@ def create_run_logger(run_note: str) -> tuple[Path, CSVLogger]:
     run_id = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
     run_dir = PROJECT_ROOT / "artifacts" / "runs" / run_id
     run_dir.mkdir(parents=True, exist_ok=False)
-    (run_dir / "run-note.txt").write_text(f"{run_note.strip()}\n", encoding="utf-8")
+    (run_dir / RUN_NOTE_FILENAME).write_text(f"{run_note.strip()}\n", encoding="utf-8")
     return run_dir, CSVLogger(str(run_dir / "history.csv"))
 
 
@@ -221,7 +222,7 @@ def train_and_select_model(
 
         if new_validation_loss < old_validation_loss:
             print("New model is better on validation data. Saving...")
-            with (run_dir / "run-note.txt").open("a", encoding="utf-8") as file:
+            with (run_dir / RUN_NOTE_FILENAME).open("a", encoding="utf-8") as file:
                 file.write(
                     f"SAVED. Result: validation loss={new_validation_loss:.4f}, "
                     f"accuracy={new_validation_accuracy:.2%}"
@@ -230,7 +231,7 @@ def train_and_select_model(
             save_class_labels(train_iterator)
         else:
             print("Saved model is better on validation data. Keeping it.")
-            with (run_dir / "run-note.txt").open("a", encoding="utf-8") as file:
+            with (run_dir / RUN_NOTE_FILENAME).open("a", encoding="utf-8") as file:
                 file.write(
                     f"NOT SAVED. Result: validation loss={new_validation_loss:.4f}, "
                     f"accuracy={new_validation_accuracy:.2%}"
@@ -240,7 +241,7 @@ def train_and_select_model(
             f"Saving first model: validation loss={new_validation_loss:.4f}, "
             f"accuracy={new_validation_accuracy:.2%}"
         )
-        with (run_dir / "run-note.txt").open("a", encoding="utf-8") as file:
+        with (run_dir / RUN_NOTE_FILENAME).open("a", encoding="utf-8") as file:
             file.write(
                 f"SAVED. Result: validation loss={new_validation_loss:.4f}, "
                 f"accuracy={new_validation_accuracy:.2%}"
